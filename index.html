@@ -1,0 +1,763 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我只是路過的啊！── 膽小公主與意外勇者的冒險</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --cream:    #FDF6E3;
+      --parchment:#F5E6C8;
+      --brown:    #8B5E3C;
+      --darkbrown:#5C3D1E;
+      --gold:     #C89B3C;
+      --orange:   #E8845A;
+      --text:     #3D2B1A;
+    }
+
+    /* ── Page background: warm parchment with soft radial glow ── */
+    body {
+      font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 15% 10%,  rgba(232,180,80,.22)  0%, transparent 55%),
+        radial-gradient(ellipse at 85% 90%,  rgba(200,140,80,.18)  0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%,  rgba(255,248,220,.6)  0%, transparent 70%);
+    }
+
+    /* ── Header ── */
+    .site-header {
+      position: relative;
+      padding: 2.2rem 1rem 1.6rem;
+      text-align: center;
+      background: transparent;
+    }
+    /* decorative top rule */
+    .site-header::before {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 3px;
+      background: var(--gold);
+      margin: 0 auto .9rem;
+      border-radius: 2px;
+    }
+    .site-header h1 {
+      color: var(--darkbrown);
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: .08em;
+      text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    }
+    .site-header p {
+      color: var(--brown);
+      font-size: .9rem;
+      margin: .5rem 0 0;
+      letter-spacing: .14em;
+      opacity: .85;
+    }
+    /* decorative bottom rule */
+    .site-header::after {
+      content: '✦  ✦  ✦';
+      display: block;
+      margin-top: 1rem;
+      font-size: .7rem;
+      color: var(--gold);
+      letter-spacing: .4em;
+    }
+
+    /* ── Page divider ── */
+    .gold-bar {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: .5;
+    }
+
+    /* ── Carousel wrapper ── */
+    #bookCarousel {
+      max-width: 920px;
+      margin: 2rem auto 0;
+      padding: 0 3rem;
+    }
+
+    /* ── Decorative frame around carousel ── */
+    .carousel-frame {
+      position: relative;
+      padding: 10px;
+      background: linear-gradient(135deg, #E8C87A, #C89B3C, #E8D098, #C89B3C);
+      border-radius: 18px;
+      box-shadow:
+        0 4px 6px  rgba(100,60,10,.15),
+        0 12px 40px rgba(100,60,10,.22),
+        inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    .carousel-frame::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,240,180,.5);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ── Slide: fixed 4:3 box ── */
+    .slide-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      /* warm sandy tone for letterbox areas */
+      background-color: #E8D4B0;
+      background-image: radial-gradient(ellipse at center, #F0DFC0, #D8C090);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .slide-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* ── Text overlay: warm sepia gradient ── */
+    .slide-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent                        0%,
+        rgba(60, 30, 8, 0.45)             35%,
+        rgba(45, 22, 5, 0.82)             70%,
+        rgba(35, 16, 3, 0.92)            100%
+      );
+      padding: 4rem 2.5rem 1.5rem;
+      color: #fff;
+      text-align: center;
+    }
+
+    .scene-label {
+      font-size: .68rem;
+      color: #F4C87A;
+      font-weight: 700;
+      letter-spacing: .22em;
+      margin-bottom: .18rem;
+    }
+
+    .scene-title {
+      font-size: clamp(1rem, 2vw, 1.22rem);
+      font-weight: 700;
+      color: #FDE8C0;
+      margin-bottom: .55rem;
+      padding-bottom: .38rem;
+      border-bottom: 1px solid rgba(244,200,122,.35);
+    }
+
+    .scene-text {
+      font-size: clamp(.72rem, 1.2vw, .85rem);
+      line-height: 1.75;
+      color: #F0DFC8;
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    /* ── Counter badge ── */
+    .counter-badge {
+      position: absolute;
+      top: .85rem;
+      right: .85rem;
+      background: rgba(45,22,5,.6);
+      color: #F4C87A;
+      font-size: .7rem;
+      font-weight: 700;
+      padding: .18rem .55rem;
+      border-radius: 20px;
+      letter-spacing: .07em;
+      border: 1px solid rgba(244,200,122,.4);
+      backdrop-filter: blur(4px);
+    }
+
+    /* ── Carousel controls ── */
+    .carousel-control-prev,
+    .carousel-control-next {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #C89B3C, #A07830);
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: .9;
+      box-shadow: 0 3px 10px rgba(80,40,5,.35);
+    }
+    .carousel-control-prev { left: -21px; }
+    .carousel-control-next { right: -21px; }
+    .carousel-control-prev:hover,
+    .carousel-control-next:hover {
+      opacity: 1;
+      background: linear-gradient(135deg, var(--orange), #C06040);
+    }
+
+    /* ── Indicators ── */
+    .carousel-indicators {
+      position: static;
+      margin: 1rem 0 0;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+    .carousel-indicators [data-bs-target] {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #D4B890;
+      border: none;
+      opacity: 1;
+      flex-shrink: 0;
+      transition: background .25s, transform .25s;
+    }
+    .carousel-indicators .active {
+      background-color: var(--gold);
+      transform: scale(1.3);
+    }
+
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1.5rem 0 2.2rem;
+      font-size: .8rem;
+      color: #9A7A5A;
+      letter-spacing: .06em;
+    }
+
+    /* ════════════════════════════════
+       RWD Breakpoints
+       ════════════════════════════════ */
+
+    /* ── Tablet: 576px – 767px ── */
+    @media (max-width: 767px) {
+      #bookCarousel {
+        padding: 0 1.8rem;
+        margin-top: 1.5rem;
+      }
+      .carousel-control-prev { left: -18px; }
+      .carousel-control-next { right: -18px; }
+      .carousel-control-prev,
+      .carousel-control-next { width: 36px; height: 36px; }
+
+      .slide-overlay { padding: 3rem 1.6rem 1.3rem; }
+      .scene-title   { font-size: 1.05rem; }
+      .scene-text    { font-size: .82rem; line-height: 1.75; }
+
+      .site-header          { padding: 1.8rem 1rem 1.4rem; }
+      .site-header::after   { letter-spacing: .3em; }
+    }
+
+    /* ── Mobile: < 576px ── */
+    @media (max-width: 575px) {
+      /* header */
+      .site-header         { padding: 1.4rem 1rem 1.1rem; }
+      .site-header h1      { font-size: 1.35rem; letter-spacing: .04em; }
+      .site-header p       { font-size: .78rem; letter-spacing: .08em; }
+      .site-header::before { margin-bottom: .6rem; width: 44px; }
+      .site-header::after  { font-size: .6rem; margin-top: .7rem; letter-spacing: .25em; }
+
+      /* carousel wrapper: no side padding, arrows go inside the frame */
+      #bookCarousel {
+        padding: 0 .4rem;
+        margin-top: 1rem;
+      }
+
+      /* thinner gold frame on small screens */
+      .carousel-frame {
+        padding: 6px;
+        border-radius: 14px;
+      }
+      .slide-box { border-radius: 8px; }
+
+      /* arrows: move inside the image so no overflow needed */
+      .carousel-control-prev,
+      .carousel-control-next {
+        width: 32px;
+        height: 32px;
+        top: 38%;          /* sit above the text overlay */
+        opacity: .75;
+      }
+      .carousel-control-prev { left: 8px; }
+      .carousel-control-next { right: 8px; }
+
+      /* overlay: tighter padding, smaller text */
+      .slide-overlay {
+        padding: 2.8rem 1.1rem 1rem;
+      }
+      .scene-label  { font-size: .6rem;  letter-spacing: .16em; }
+      .scene-title  {
+        font-size: .9rem;
+        margin-bottom: .28rem;
+        padding-bottom: .22rem;
+      }
+      .scene-text {
+        font-size: .7rem;
+        line-height: 1.65;
+      }
+
+      /* counter badge */
+      .counter-badge {
+        font-size: .6rem;
+        padding: .14rem .42rem;
+        top: .6rem;
+        right: .6rem;
+      }
+
+      /* footer */
+      footer {
+        font-size: .72rem;
+        padding: 1rem .8rem 1.6rem;
+        letter-spacing: .04em;
+      }
+    }
+
+    /* ── Very small phones: < 375px ── */
+    @media (max-width: 374px) {
+      .scene-text  { font-size: .64rem; line-height: 1.6; }
+      .scene-title { font-size: .82rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <h1>我只是路過的啊！</h1>
+  <p>膽小公主與意外勇者的冒險</p>
+</header>
+<div class="gold-bar"></div>
+
+<!-- Carousel -->
+<div id="bookCarousel">
+  <div class="carousel-frame">
+  <div class="carousel slide"
+       id="carousel"
+       data-bs-ride="carousel"
+       data-bs-interval="6000">
+
+    <div class="carousel-inner">
+
+      <!-- 場景 01 -->
+      <div class="carousel-item active">
+        <div class="slide-box">
+          <img src="img/01.png" alt="場景一" />
+          <div class="counter-badge">01 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景一</div>
+            <div class="scene-title">向日葵王國的早晨</div>
+            <div class="scene-text">從前，有一個叫做「向日葵王國」的地方。
+
+那裡的田野金燦燦的，麵包香飄過每一條街，小孩們在廣場追逐玩耍。
+
+城堡裡住著一位公主，她叫莉亞。
+
+莉亞公主每天早上都會站在窗邊，看著王國的每一個角落。
+
+「我的王國真美啊……」她小聲說，眼睛亮亮的。
+
+然後一隻蜜蜂飛過窗邊。
+
+「啊啊啊啊！」她跑回床上躲進被子，整個消失了。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 02 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/02.png" alt="場景二" />
+          <div class="counter-badge">02 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景二</div>
+            <div class="scene-title">公主的心願</div>
+            <div class="scene-text">晚上，莉亞對著鏡子裡的自己說：
+
+「我是向日葵王國的公主。總有一天，我要保護所有人，讓大家都幸福。」
+
+她握緊拳頭。她的膝蓋抖了一下。她用另一隻手壓住膝蓋。
+
+「……我可以的。」她認真地告訴鏡子裡的自己。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 03 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/03.png" alt="場景三" />
+          <div class="counter-badge">03 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景三</div>
+            <div class="scene-title">黑暗來了</div>
+            <div class="scene-text">就在那一天，黑暗魔王醒來了。
+
+他住在遠方的黑霧山頂，已經沉睡了一百年。
+
+「哈哈哈！我回來了！向日葵王國，準備好了嗎？」
+
+他的笑聲像雷一樣滾過天空，烏雲跟著湧來，怪物們從四面八方爬出地面。
+
+向日葵一朵一朵低下了頭。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 04 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/04.png" alt="場景四" />
+          <div class="counter-badge">04 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景四</div>
+            <div class="scene-title">公主出城</div>
+            <div class="scene-text">大臣們說：「公主，請您躲在城堡裡，等騎士們回來！」
+
+莉亞搖搖頭。「王國的人民需要有人陪著他們。我去。」
+
+她穿上了三層厚的盔甲，掛上一把大到幾乎拖地的劍，深吸一口氣，走到城門口。
+
+她的腳抖了。她深呼吸。她的腳還是抖。
+
+「……沒關係，抖著走也是走。」
+
+莉亞公主，踏出去了。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 05 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/05.png" alt="場景五" />
+          <div class="counter-badge">05 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景五</div>
+            <div class="scene-title">被怪物包圍</div>
+            <div class="scene-text">沒走多遠，莉亞就遇上了怪物。一隻、兩隻……五隻。
+
+牠們慢慢把她圍起來，用黃澄澄的大眼睛盯著她。
+
+「我……我是向日葵王國的公主！」她的聲音只有蚊子那麼大。
+
+她舉起劍。劍太重，整個人向前倒。
+
+「……你們，給我退開！」
+
+怪物們面面相覷，沒有動。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 06 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/06.png" alt="場景六" />
+          <div class="counter-badge">06 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景六</div>
+            <div class="scene-title">路人出現</div>
+            <div class="scene-text">就在這時，從遠方的小路走來一個青年。
+
+他叫阿凱，是附近村子的普通人，今天要去市集買南瓜。
+
+他看到前方一圈怪物，停下腳步。「咦？」
+
+他踮起腳尖，伸長脖子往裡面看。
+
+他的人生格言是：不關我的事，就不要靠近。
+
+「……但看一下應該沒關係吧？」</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 07 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/07.png" alt="場景七" />
+          <div class="counter-badge">07 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景七</div>
+            <div class="scene-title">意外</div>
+            <div class="scene-text">一隻怪物的大尾巴無意間往後一掃——啪！
+
+阿凱直接被掃飛了出去。南瓜飯糰在空中四散。
+
+他在空中轉了三圈，慢慢往地上落下。
+
+我只是路過的啊。
+
+天空越來越遠，越來越暗。
+
+我只是想看個熱鬧……
+
+一切都黑了。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 08 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/08.png" alt="場景八" />
+          <div class="counter-badge">08 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景八</div>
+            <div class="scene-title">神的引導</div>
+            <div class="scene-text">黑暗裡，有一道光。溫暖的、金色的光，從很高很高的地方落下來。
+
+「年輕人，你願意重新開始嗎？」
+
+「……有得選嗎？」
+
+光沉默了一下。「……沒有。」
+
+「那你問我幹嘛。」
+
+「好啦好啦，我願意，謝謝，麻煩了。」
+
+光越來越亮，把整個黑暗都填滿了。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 09 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/09.png" alt="場景九" />
+          <div class="counter-badge">09 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景九</div>
+            <div class="scene-title">勇者重生</div>
+            <div class="scene-text">轟！金光從地面爆炸般衝出，照亮了整片天空。
+
+怪物們嚇得倒退，莉亞公主被光閃得眯起眼睛。
+
+光散去。阿凱站在那裡。
+
+他伸出一根手指，輕輕戳了一下最近的怪物。砰。
+
+那隻怪物飛出去了，消失了。
+
+「哦。」阿凱點點頭，表情很平靜，「可以啊。」</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 10 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/10.png" alt="場景十" />
+          <div class="counter-badge">10 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十</div>
+            <div class="scene-title">公主與勇者相遇</div>
+            <div class="scene-text">怪物們一哄而散，跑得不見蹤影。
+
+「你……你是勇者嗎？」她的眼睛閃閃發亮。
+
+阿凱沒有看她，蹲在地上撿飯糰。「不是。」
+
+「我只是路過。好了，我要去市集了，再見。」
+
+他轉身要走。「等等！」
+
+莉亞小跑步跟上去。「你去哪我就去哪。」</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 11 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/11.png" alt="場景十一" />
+          <div class="counter-badge">11 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十一</div>
+            <div class="scene-title">勉強同行</div>
+            <div class="scene-text">他們就這樣，一個走在前面，一個拖著劍跟在後面。
+
+「你叫什麼名字？」「阿凱。」
+
+「我要去打敗黑暗魔王。」「那跟我有什麼關係。」
+
+「……那你為什麼還是跟著我走？」
+
+她跌跌撞撞地追著他，劍拖在地上刮出一道痕，額頭上滲出細汗，卻死都不肯放手。
+
+「……我只是剛好跟你同方向。」</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 12 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/12.png" alt="場景十二" />
+          <div class="counter-badge">12 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十二</div>
+            <div class="scene-title">旅途中的磨合</div>
+            <div class="scene-text">天黑了，莉亞緊抓住阿凱的袖子。阿凱面無表情地把火把移近她一點。
+
+草叢裡跳出一隻貓，阿凱大叫一聲往後跳三步。莉亞彎腰捂著肚子笑個不停。
+
+「……不准說出去。」「好好好，勇者大人。」
+
+迷路了三次，被怪物追了兩次，飯糰吃完了，靠莉亞摘野果撐過一天。
+
+但每天傍晚，他們都會並排坐在某個地方，安靜地看著夕陽。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 13 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/13.png" alt="場景十三" />
+          <div class="counter-badge">13 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十三</div>
+            <div class="scene-title">星空下的心願</div>
+            <div class="scene-text">「阿凱，王國裡有個老奶奶，每年都會在廣場種向日葵。她說，只要向日葵開著，壞事就不會靠近。」
+
+「還有一對雙胞胎兄弟，每次都會把最大塊的麵包偷偷塞給我，然後假裝沒事。」
+
+「我很想回去保護他們。不是因為我是公主，而是因為……他們是我的家人。」
+
+「……真是個麻煩的公主。走吧，明天要早起。」
+
+這一次，他走在她旁邊，而不是前面。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 14 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/14.png" alt="場景十四" />
+          <div class="counter-badge">14 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十四</div>
+            <div class="scene-title">黑霧山前</div>
+            <div class="scene-text">黑霧山到了。城堡在黑煙中聳立，門口的怪物多到數不清。
+
+莉亞的腳在抖。她深呼吸，握緊劍。
+
+「阿凱，謝謝你陪我走到這裡。不管等一下發生什麼——」
+
+「少囉嗦。」
+
+「你負責不要摔倒。我負責其他的。」
+
+他轉過頭，第一次對她正式地點了點頭。
+
+不是路人的點頭，是勇者的。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 15 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/15.png" alt="場景十五" />
+          <div class="counter-badge">15 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十五</div>
+            <div class="scene-title">決戰</div>
+            <div class="scene-text">怪物軍隊衝來。阿凱張開雙臂。
+
+金光從他全身爆發，比太陽還要亮——「給我——退開！」
+
+衝擊波將整片怪物軍隊席捲飛出，像骨牌一樣倒成一排。
+
+莉亞趁著空隙，拖著劍衝向黑暗魔王的寶座。
+
+「我是向日葵王國的莉亞公主。我的王國的人民在等我回去。所以——我不會輸的。」</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 16 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/16.png" alt="場景十六" />
+          <div class="counter-badge">16 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十六</div>
+            <div class="scene-title">勝利</div>
+            <div class="scene-text">黑暗，消散了。天空一點一點亮起來，最後是金色的陽光傾倒下來。
+
+遠方的向日葵，一朵一朵，重新抬起了頭。
+
+莉亞跌坐在地上，又哭又笑，眼淚嘩嘩地流。
+
+「你說你不會輸的。」「我自己都不知道我哪來的膽。」
+
+「……我知道哪來的。」
+
+他站起來，把手伸給她。莉亞笑著抓住了。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 場景 17 -->
+      <div class="carousel-item">
+        <div class="slide-box">
+          <img src="img/17.png" alt="場景十七" />
+          <div class="counter-badge">17 / 17</div>
+          <div class="slide-overlay">
+            <div class="scene-label">場景十七 ── 尾聲</div>
+            <div class="scene-title">回家</div>
+            <div class="scene-text">王國的人民在城門口等著。莉亞一出現，所有人一起歡呼。
+
+「留下來，當我們王國的勇者。不是因為你有神賜的力量，是因為你是你。」
+
+「……王國有沒有南瓜可以買？」「有！」「飯糰管飽嗎？」「阿凱——」「好啦好啦。」
+
+他抬起頭，看著城門上「向日葵王國」五個大字。
+
+「我留下來。」
+
+從那天起，向日葵繼續開著。王國繼續好好的。</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.carousel-inner -->
+
+    <!-- Controls -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#carousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+
+  </div><!-- /.carousel -->
+  </div><!-- /.carousel-frame -->
+
+
+
+</div><!-- /#bookCarousel -->
+
+<footer>
+  <div class="gold-bar mb-3"></div>
+  莉亞公主 &nbsp;✦&nbsp; 意外勇者阿凱 &nbsp;｜&nbsp; 向日葵王國的冒險故事
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
